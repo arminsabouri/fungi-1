@@ -10,7 +10,12 @@
       craneLib = toolchains.nightly;
       workspaceSpecs = import ./workspaces.nix { inherit pkgs; };
       repoRoot = ../.;
-      src = craneLib.cleanCargoSource repoRoot;
+      # Cargo sources plus the Cap'n Proto schemas that build scripts compile.
+      src = pkgs.lib.cleanSourceWith {
+        src = repoRoot;
+        filter = path: type: craneLib.filterCargoSources path type || pkgs.lib.hasSuffix ".capnp" path;
+        name = "source";
+      };
 
       mkWorkspace =
         name: spec:
@@ -26,6 +31,7 @@
           commonArgs = {
             inherit src;
             buildInputs = spec.buildInputs or [ ];
+            nativeBuildInputs = [ pkgs.capnproto ];
             cargoToml = manifest;
             pname = name;
             strictDeps = true;
