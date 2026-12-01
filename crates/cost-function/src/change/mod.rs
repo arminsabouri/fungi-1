@@ -101,9 +101,8 @@ impl<S: ChangeSelector, A: ScriptpubkeyAssigner> ChangeStrategy<S, A> {
                     satisfaction_weight: self.assigner.satisfaction_weight(),
                     dust: self.assigner.dust(),
                 };
-                output.value = output
-                    .fee(feerate)
-                    .and_then(|fee| value.checked_sub(fee))
+                output.value = value
+                    .checked_sub(output.fee(feerate))
                     .filter(|value| *value >= output.dust)?;
                 Some(output)
             })
