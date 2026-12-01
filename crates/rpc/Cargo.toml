@@ -4,15 +4,17 @@ description = "Cap'n Proto schema and client for talking to a daemon over a Unix
 version.workspace = true
 edition.workspace = true
 
-# Only the code generated from schema/rpc.capnp uses capnp, and cargo-shear does not read it.
-[package.metadata.cargo-shear]
-ignored = ["capnp"]
-
 [dependencies]
 capnp = "0.28"
+capnp-rpc = "0.28"
+tokio = { version = "1", features = ["net", "rt"] }
+tokio-util = { version = "0.7", features = ["compat"] }
 
 [build-dependencies]
 capnpc = "0.28"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros"] }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(coverage_nightly)'] }
