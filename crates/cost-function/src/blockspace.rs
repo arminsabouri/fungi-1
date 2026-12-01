@@ -13,9 +13,13 @@ pub trait KnowsWeight {
     /// Weight it adds to the transaction.
     fn weight(&self) -> Weight;
 
-    /// Fee for [`KnowsWeight::weight`] at `feerate`, rounded up. `None` if it overflows.
-    fn fee(&self, feerate: FeeRate) -> Option<Amount> {
-        feerate.fee_wu(self.weight())
+    /// Fee for [`KnowsWeight::weight`] at `feerate`, rounded up.
+    ///
+    /// # Panics
+    ///
+    /// If [`FeeRate::fee_wu`] overflows.
+    fn fee(&self, feerate: FeeRate) -> Amount {
+        feerate.fee_wu(self.weight()).expect("fee overflows")
     }
 }
 
@@ -59,13 +63,14 @@ mod tests {
 
         assert_eq!(
             Fixed(Weight::from_vb(43).unwrap()).fee(feerate),
-            Some(Amount::from_sat(430))
+            Amount::from_sat(430)
         );
     }
 
     #[test]
-    fn fee_is_none_on_overflow() {
-        assert_eq!(Fixed(Weight::MAX).fee(FeeRate::MAX), None);
+    #[should_panic(expected = "fee overflows")]
+    fn a_fee_that_overflows_panics() {
+        Fixed(Weight::MAX).fee(FeeRate::MAX);
     }
 
     fn coin(sats: u64, satisfaction_wu: u64) -> Utxo {
@@ -125,7 +130,7 @@ mod tests {
         assert_eq!(coin.weight(), input_weight(0, &[64]));
 
         let feerate = FeeRate::from_sat_per_vb(10).unwrap();
-        assert_eq!(coin.fee(feerate), Some(Amount::from_sat(575)));
+        assert_eq!(coin.fee(feerate), Amount::from_sat(575));
     }
 
     #[test]
@@ -141,7 +146,7 @@ mod tests {
         assert_eq!(KnowsWeight::weight(&txout), Weight::from_vb(43).unwrap());
 
         let feerate = FeeRate::from_sat_per_vb(10).unwrap();
-        assert_eq!(txout.fee(feerate), Some(Amount::from_sat(430)));
+        assert_eq!(txout.fee(feerate), Amount::from_sat(430));
     }
 
     proptest! {
@@ -160,7 +165,7 @@ mod tests {
             prop_assert_eq!(coin.weight(), weight);
             prop_assert_eq!(
                 coin.fee(FeeRate::from_sat_per_kwu(sat_per_kwu)),
-                Some(Amount::from_sat((sat_per_kwu * weight.to_wu()).div_ceil(1000)))
+                Amount::from_sat((sat_per_kwu * weight.to_wu()).div_ceil(1000))
             );
         }
 
@@ -186,7 +191,7 @@ mod tests {
             prop_assert_eq!(KnowsWeight::weight(&txout), Weight::from_wu(weight_wu));
             prop_assert_eq!(
                 txout.fee(FeeRate::from_sat_per_kwu(sat_per_kwu)),
-                Some(Amount::from_sat((sat_per_kwu * weight_wu).div_ceil(1000)))
+                Amount::from_sat((sat_per_kwu * weight_wu).div_ceil(1000))
             );
         }
     }

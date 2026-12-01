@@ -32,7 +32,7 @@ impl CoinSelector for RandomSelector {
         let deficit = request
             .outputs
             .iter()
-            .map(|o| o.value + o.fee(feerate).expect("output fee overflows"))
+            .map(|o| o.value + o.fee(feerate))
             .chain([feerate.fee_wu(TX_OVERHEAD).expect("overhead fee overflows")])
             .fold(Amount::ZERO, |sum, cost| sum + cost)
             .to_signed()
@@ -64,7 +64,7 @@ impl CoinSelector for RandomSelector {
 /// If any of them, or the sum, overflows.
 fn worth<'a>(coins: impl Iterator<Item = &'a Utxo>, feerate: FeeRate) -> SignedAmount {
     coins.fold(SignedAmount::ZERO, |sum, c| {
-        let fee = c.fee(feerate).expect("coin fee overflows");
+        let fee = c.fee(feerate);
         sum + c.value.to_signed().expect("coin value overflows")
             - fee.to_signed().expect("coin fee overflows")
     })
