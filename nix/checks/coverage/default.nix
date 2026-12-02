@@ -23,6 +23,7 @@
                 (workspace.checkArgs cargoWorkspace)
                 // {
                   cargoArtifacts = cargoWorkspace.cargoArtifactsDev;
+                  RUSTFLAGS = "-D warnings";
                   pnameSuffix = "-coverage-collect";
                   nativeBuildInputs = with pkgs; [
                     cargo-llvm-cov

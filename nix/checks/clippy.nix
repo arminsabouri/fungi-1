@@ -26,6 +26,7 @@
               (workspace.checkArgs cargoWorkspace)
               // {
                 cargoArtifacts = cargoWorkspace.cargoArtifactsDev;
+                RUSTFLAGS = "--cfg coverage_nightly";
                 cargoClippyExtraArgs = "--all-targets --all-features -- -D warnings -D unused";
               }
             )
