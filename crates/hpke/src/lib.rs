@@ -11,7 +11,7 @@
 //! payload does not hide the encapsulated key. See
 //! <https://github.com/fungi-protocol/fungi/issues/193>.
 
-#![cfg_attr(coverage_nightly, feature(coverage_attribute))]
+#![cfg_attr(all(coverage_nightly, test), feature(coverage_attribute))]
 
 use hpke::aead::{AeadCtxR, AeadCtxS, AeadTag, ChaCha20Poly1305};
 use hpke::kdf::HkdfSha256;

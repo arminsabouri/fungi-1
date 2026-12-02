@@ -5,7 +5,7 @@
 //! stateless. The nonce and tag are detached from the ciphertext, with no format
 //! specified.
 
-#![cfg_attr(coverage_nightly, feature(coverage_attribute))]
+#![cfg_attr(all(coverage_nightly, test), feature(coverage_attribute))]
 
 use chacha20poly1305::aead::Generate as _;
 use chacha20poly1305::aead::array::typenum::Unsigned as _;

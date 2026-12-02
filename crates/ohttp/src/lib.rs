@@ -1,6 +1,6 @@
 //! Clients for services behind Oblivious HTTP (RFC 9458).
 
-#![cfg_attr(coverage_nightly, feature(coverage_attribute))]
+#![cfg_attr(all(coverage_nightly, test), feature(coverage_attribute))]
 
 pub use ohttp_client::{KeyConfig, OhttpRequest, Url, parse_key_config};
 
